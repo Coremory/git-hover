@@ -1,0 +1,181 @@
+{
+  "name": "git-hover",
+  "displayName": "Git Hover — Blame, Diff & Issue Links",
+  "description": "Rich git blame on hover: commit details, line-level diff and clickable issue links. A lightweight GitLens alternative.",
+  "version": "0.3.7",
+  "publisher": "coremory",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Coremory/git-hover.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Coremory/git-hover/issues"
+  },
+  "homepage": "https://github.com/Coremory/git-hover#readme",
+  "icon": "images/icon.png",
+  "engines": {
+    "vscode": "^1.75.0"
+  },
+  "categories": [
+    "SCM",
+    "Other"
+  ],
+  "keywords": [
+    "git blame",
+    "hover",
+    "gitlens",
+    "git history",
+    "diff"
+  ],
+  "main": "./out/extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "gitHover.toggle",
+        "title": "Git Hover: Toggle Inline Blame"
+      },
+      {
+        "command": "gitHover.refresh",
+        "title": "Git Hover: Refresh Blame"
+      },
+      {
+        "command": "gitHover.openCommit",
+        "title": "Git Hover: View Full Commit"
+      },
+      {
+        "command": "gitHover.copyHash",
+        "title": "Git Hover: Copy Commit Hash"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "gitHover.toggle",
+        "key": "alt+b",
+        "when": "editorTextFocus"
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "command": "gitHover.openCommit",
+          "when": "editorTextFocus",
+          "group": "9_gitHover@1"
+        },
+        {
+          "command": "gitHover.copyHash",
+          "when": "editorTextFocus",
+          "group": "9_gitHover@2"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Git Hover",
+      "properties": {
+        "gitHover.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable per-line git blame (inline annotations)."
+        },
+        "gitHover.showOnOpen": {
+          "type": "boolean",
+          "default": true,
+          "description": "Automatically show inline blame when a file is opened."
+        },
+        "gitHover.decorationFormat": {
+          "type": "string",
+          "default": "${author} · ${date} · ${summary}",
+          "description": "Inline annotation format. Available variables: ${author} ${date} ${summary}."
+        },
+        "gitHover.dateFormat": {
+          "type": "string",
+          "default": "yyyy-MM-dd",
+          "description": "Date format. Supports yyyy MM dd HH mm ss."
+        },
+        "gitHover.maxSummaryLength": {
+          "type": "number",
+          "default": 60,
+          "description": "Maximum length of the inline commit summary."
+        },
+        "gitHover.ignoreWhitespace": {
+          "type": "boolean",
+          "default": true,
+          "description": "Ignore whitespace-only changes when blaming (git blame -w)."
+        },
+        "gitHover.prefix": {
+          "type": "string",
+          "default": "⎇ ",
+          "description": "Distinctive prefix shown before each inline annotation, useful to tell this extension apart when multiple git plugins are installed. Leave empty to hide the prefix."
+        },
+        "gitHover.accentColor": {
+          "type": "string",
+          "default": "#527b6f",
+          "description": "Font color of the inline blame text (e.g. #c586c0). Leave empty to use the editor's default foreground, readable in both light and dark themes."
+        },
+        "gitHover.inlineBackgroundColor": {
+          "type": "string",
+          "default": "#c9d2c6",
+          "description": "Background color of the inline blame text. Applied to the text itself only (a small box at the end of the line), never highlights the whole line. Leave empty for no background. Takes effect immediately."
+        },
+        "gitHover.inlineGap": {
+          "type": "string",
+          "default": "2ch",
+          "description": "Left gap between the inline blame text and the code (CSS length, e.g. 2ch, 1.5em, 16px). Takes effect immediately."
+        },
+        "gitHover.showOnlyActiveLine": {
+          "type": "boolean",
+          "default": true,
+          "description": "Only show the inline annotation on the line under the cursor; disable to show annotations on every line."
+        },
+        "gitHover.issueLinking.enabled": {
+          "type": "boolean",
+          "default": true,
+          "scope": "resource",
+          "description": "Issue Linking: render issue references in commit messages as clickable links in the hover card (click to open the issue page)."
+        },
+        "gitHover.issueLinking.rules": {
+          "type": "array",
+          "default": [],
+          "scope": "resource",
+          "markdownDescription": "Issue Linking rules (inspired by Git Graph). Each rule contains a `pattern` (regular expression matching issue references) and a `url` (issue page URL template, use `$1`~`$9` to reference capture groups). Configure global rules in user settings, or override them per project in workspace settings. Example: `[{ \"pattern\": \"#(\\\\d+)\", \"url\": \"https://github.com/owner/repo/issues/$1\" }, { \"pattern\": \"JIRA-(\\\\d+)\", \"url\": \"https://jira.example.com/browse/JIRA-$1\" }]`",
+          "items": {
+            "type": "object",
+            "required": [
+              "pattern",
+              "url"
+            ],
+            "properties": {
+              "pattern": {
+                "type": "string",
+                "description": "Regular expression matching issue references, e.g. #(\\d+) or JIRA-(\\d+)."
+              },
+              "url": {
+                "type": "string",
+                "description": "Issue page URL template, use $1~$9 to reference capture groups, e.g. https://github.com/owner/repo/issues/$1."
+              }
+            }
+          }
+        },
+        "gitHover.issueLinking.autoDetect": {
+          "type": "boolean",
+          "default": true,
+          "scope": "resource",
+          "description": "When no Issue Linking rules are configured, automatically generate default rules for common platforms (GitHub / GitLab / Gitee) based on the repository's origin remote."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "tsc -p ./",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./"
+  },
+  "devDependencies": {
+    "@types/node": "^18.19.0",
+    "@types/vscode": "^1.75.0",
+    "typescript": "^5.4.0"
+  }
+}

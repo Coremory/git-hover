@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- background: brand teal, rounded square -->
+  <rect x="0" y="0" width="1024" height="1024" rx="200" fill="#527b6f"/>
+
+  <!-- code lines under the card (the hovered line is brighter) -->
+  <rect x="160" y="700" width="520" height="40" rx="20" fill="#c9d2c6" opacity="0.85"/>
+  <rect x="160" y="800" width="700" height="40" rx="20" fill="#c9d2c6" opacity="0.35"/>
+
+  <!-- mouse cursor pointing at the hovered line -->
+  <g transform="translate(716,624)" >
+    <polygon points="0,0 0,128 35,101 56,144 74,136 53,93 93,93"
+             fill="#ffffff" stroke="#3a5850" stroke-width="10" stroke-linejoin="round"/>
+  </g>
+
+  <!-- floating tooltip card with soft fake shadow -->
+  <rect x="150" y="196" width="740" height="430" rx="56" fill="#000000" opacity="0.20"/>
+  <rect x="142" y="170" width="740" height="430" rx="56" fill="#ffffff"/>
+
+  <!-- git branch glyph on the card -->
+  <g stroke="#527b6f" stroke-width="26" fill="none" stroke-linecap="round">
+    <line x1="292" y1="330" x2="292" y2="448"/>
+    <path d="M292 340 Q292 432 396 438"/>
+  </g>
+  <circle cx="292" cy="292" r="38" fill="none" stroke="#527b6f" stroke-width="26"/>
+  <circle cx="292" cy="486" r="38" fill="none" stroke="#527b6f" stroke-width="26"/>
+  <circle cx="438" cy="440" r="38" fill="none" stroke="#527b6f" stroke-width="26"/>
+
+  <!-- abstract commit info bars on the card -->
+  <rect x="540" y="268" width="260" height="46" rx="23" fill="#527b6f"/>
+  <rect x="540" y="362" width="200" height="46" rx="23" fill="#c9d2c6"/>
+  <rect x="540" y="456" width="236" height="46" rx="23" fill="#c9d2c6"/>
+</svg>

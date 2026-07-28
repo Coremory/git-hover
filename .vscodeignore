@@ -1,0 +1,28 @@
+# 源码与构建相关（已编译进 out/，无需进包）
+src/**
+tsconfig.json
+**/*.ts
+**/*.map
+
+# 依赖与缓存（运行时无依赖；devDependencies 与缓存不要进包）
+node_modules/**
+.npmcache/**
+.vscache/**
+.npm_install*.log
+
+# 本地/工具目录
+.workbuddy/**
+.vscode/**
+
+# 杂项
+**/*.log
+.git/**
+
+# 保留：扩展运行所需
+!out/extension.js
+!package.json
+!README.md
+!LICENSE
+!CHANGELOG.md
+!images/**
+!LICENSE.md

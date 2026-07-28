@@ -2,7 +2,7 @@
   "name": "git-hover",
   "displayName": "Git Hover — Blame, Diff & Issue Links",
   "description": "Rich git blame on hover: commit details, line-level diff and clickable issue links. A lightweight GitLens alternative.",
-  "version": "0.3.7",
+  "version": "0.1.0",
   "publisher": "coremory",
   "license": "MIT",
   "repository": {
@@ -18,7 +18,7 @@
     "vscode": "^1.75.0"
   },
   "categories": [
-    "SCM",
+    "SCM Providers",
     "Other"
   ],
   "keywords": [

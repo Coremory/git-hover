@@ -17,6 +17,7 @@ node_modules/**
 # 杂项
 **/*.log
 .git/**
+.gitignore
 
 # 保留：扩展运行所需
 !out/extension.js

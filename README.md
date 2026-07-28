@@ -1,5 +1,10 @@
 # Git Hover — Blame, Diff & Issue Links
 
+[![Version](https://img.shields.io/visual-studio-marketplace/v/coremory.git-hover?label=Marketplace&color=527b6f)](https://marketplace.visualstudio.com/items?itemName=coremory.git-hover)
+[![Installs](https://img.shields.io/visual-studio-marketplace/i/coremory.git-hover?color=527b6f)](https://marketplace.visualstudio.com/items?itemName=coremory.git-hover)
+[![Rating](https://img.shields.io/visual-studio-marketplace/r/coremory.git-hover?color=527b6f)](https://marketplace.visualstudio.com/items?itemName=coremory.git-hover&ssr=false#review-details)
+[![License: MIT](https://img.shields.io/badge/License-MIT-527b6f.svg)](LICENSE)
+
 > Rich git blame on hover: commit details, line-level diff and clickable issue links. A lightweight GitLens alternative — zero runtime dependencies, powered only by your local `git`.
 
 ## Features

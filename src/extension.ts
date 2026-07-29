@@ -452,8 +452,9 @@ function infoAtCursor(): { hash?: string; file?: string } {
  * 所以“圆角药丸”在纯文本附件上无法实现，背景只能是直角小框。这是 VS Code 平台限制。 */
 function createDecorationType(): vscode.TextEditorDecorationType {
   const accent = cfg<string>('accentColor', '');
-  const bg = cfg<string>('inlineBackgroundColor', '#5E8C87');
-  const gap = cfg<string>('inlineGap', '2ch');
+  // 默认不设置背景色，保持行内注释与编辑器背景一致
+  const bg = cfg<string>('inlineBackgroundColor', '');
+  const gap = cfg<string>('inlineGap', '20ch');
   const after: vscode.ThemableDecorationAttachmentRenderOptions = {
     margin: `0 0 0 ${gap}`,
     fontStyle: 'italic',
@@ -491,6 +492,7 @@ export function activate(context: vscode.ExtensionContext) {
         const md = new vscode.MarkdownString();
         md.isTrusted = true;
         md.supportHtml = true;
+        md.supportThemeIcons = true;
 
         if (info.uncommitted) {
           md.appendMarkdown(
@@ -514,14 +516,16 @@ export function activate(context: vscode.ExtensionContext) {
         const summary = (info.summary || '').replace(/\s+/g, ' ');
         md.appendMarkdown(`### ${linkifyIssues(summary, issueRules)}\n\n`);
 
-        // 元信息行（参考 VS Code 内置 blame hover）：头像 + 提交人(邮箱) + 提交时间，
-        // 合并为一行，不带标题；用 <sub> 渲染成小号字体
+        // 元信息行（参考 VS Code 内置 blame hover）：头像 + 提交人 + 提交时间，
+        // 合并为一行，不带标题；用 <sub> 渲染成小号字体。
+        // 提交人渲染为 mailto 链接：悬停在提交人名字上才显示邮箱，点击可发邮件。
         const avatar = avatarUrl(info.authorMail);
         const avatarMd = avatar ? `![](${avatar}|width=20,height=20) ` : '';
+        const authorMd = info.authorMail
+          ? `[**${escapeMd(info.author)}**](mailto:${info.authorMail} "${escapeMd(info.authorMail)}")`
+          : `**${escapeMd(info.author)}**`;
         md.appendMarkdown(
-          `<sub>${avatarMd}**${escapeMd(info.author)}** (${escapeMd(
-            info.authorMail
-          )}) · ${formatDate(info.authorTime, 'yyyy-MM-dd HH:mm')} (${
+          `<sub>${avatarMd}${authorMd} · ${formatDate(info.authorTime, 'yyyy-MM-dd HH:mm')} (${
             info.authorTz
           })</sub>\n\n`
         );
@@ -589,7 +593,7 @@ export function activate(context: vscode.ExtensionContext) {
               .trim();
             if (diffBody) {
               md.appendMarkdown(
-                `**Changes to this line in this commit:**\n\n\`\`\`diff\n${diffBody}\n\`\`\`\n\n`
+                `**Line diff:**\n\n\`\`\`diff\n${diffBody}\n\`\`\`\n\n`
               );
             }
           }
@@ -602,6 +606,10 @@ export function activate(context: vscode.ExtensionContext) {
         );
         md.appendMarkdown(
           `[View full commit](command:gitHover.openCommit?${link})`
+        );
+        // 快捷入口：跳转到 Issue Linking 设置页
+        md.appendMarkdown(
+          ' · [$(gear) Issue link settings](command:gitHover.openIssueLinkSettings "Open Issue Linking settings")'
         );
         // 独特标识：在 hover 卡片底部标注来源，便于在多个 git 插件中区分
         md.appendMarkdown('\n\n---\n*⎇ Provided by **Git Hover***');
@@ -681,6 +689,16 @@ export function activate(context: vscode.ExtensionContext) {
     }
   );
 
+  // 打开设置页并定位到 Issue Linking 相关配置
+  const openIssueLinkSettingsCmd = vscode.commands.registerCommand(
+    'gitHover.openIssueLinkSettings',
+    () =>
+      vscode.commands.executeCommand(
+        'workbench.action.openSettings',
+        'gitHover.issueLinking'
+      )
+  );
+
   context.subscriptions.push(
     decorationType,
     statusBarItem,
@@ -689,6 +707,7 @@ export function activate(context: vscode.ExtensionContext) {
     refreshCmd,
     openCommitCmd,
     copyHashCmd,
+    openIssueLinkSettingsCmd,
     vscode.window.onDidChangeActiveTextEditor((e) => {
       if (e) {
         refresh(e);

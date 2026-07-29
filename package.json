@@ -2,7 +2,7 @@
   "name": "git-hover",
   "displayName": "Git Hover — Blame, Diff & Issue Links",
   "description": "Rich git blame on hover: commit details, line-level diff and clickable issue links. A lightweight GitLens alternative.",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "publisher": "coremory",
   "license": "MIT",
   "repository": {
@@ -49,6 +49,10 @@
       {
         "command": "gitHover.copyHash",
         "title": "Git Hover: Copy Commit Hash"
+      },
+      {
+        "command": "gitHover.openIssueLinkSettings",
+        "title": "Git Hover: Open Issue Linking Settings"
       }
     ],
     "keybindings": [
@@ -117,12 +121,12 @@
         },
         "gitHover.inlineBackgroundColor": {
           "type": "string",
-          "default": "#c9d2c6",
-          "description": "Background color of the inline blame text. Applied to the text itself only (a small box at the end of the line), never highlights the whole line. Leave empty for no background. Takes effect immediately."
+          "default": "",
+          "description": "Background color of the inline blame text. Applied to the text itself only (a small box at the end of the line), never highlights the whole line. Leave empty for no background (default). Takes effect immediately."
         },
         "gitHover.inlineGap": {
           "type": "string",
-          "default": "2ch",
+          "default": "20ch",
           "description": "Left gap between the inline blame text and the code (CSS length, e.g. 2ch, 1.5em, 16px). Takes effect immediately."
         },
         "gitHover.showOnlyActiveLine": {

@@ -9,12 +9,13 @@
 
 ## Features
 
-- **Per-line blame annotations**: shows `author · date · summary` as an inline label (default background `#c9d2c6`, font color `#527b6f`, both configurable). The background wraps the text only and never highlights the code line. **By default the annotation is shown only on the line under the cursor**; disable "show only active line" in settings to annotate every line.
+- **Per-line blame annotations**: shows `author · date · summary` as an inline label (font color `#527b6f`, no background by default; both configurable). When a background is set it wraps the text only and never highlights the code line. **By default the annotation is shown only on the line under the cursor**; disable "show only active line" in settings to annotate every line.
 - **Rich hover card**: hover over any line to see:
-  - Commit summary, author (with email), committer, date with timezone, and the full commit hash;
+  - Commit summary, author, committer, date with timezone, and the full commit hash;
+  - The author name is a `mailto:` link — the email stays hidden and is revealed on hovering the name (click to send an email);
   - **Issue Linking**: issue references in commit messages (e.g. `#123`, `JIRA-456`) are rendered as clickable links that open the issue page; all related issues found in the full commit message are also listed;
   - **The diff of this exact line in that commit**;
-  - A one-click "View full commit" link.
+  - A one-click "View full commit" link and a shortcut to the Issue Linking settings.
 - **View full commit**: opens the full `git show` patch of the commit for the current file in a side editor (with diff syntax highlighting).
 - **Copy commit hash**: via the context menu or the command palette.
 - **Uncommitted line detection**: lines not yet committed are labeled as "Uncommitted (working tree changes)".
@@ -36,6 +37,7 @@
 | `Git Hover: Refresh Blame` | Recompute blame for the current file | — |
 | `Git Hover: View Full Commit` | Open the commit patch in a side editor | — |
 | `Git Hover: Copy Commit Hash` | Copy the commit hash of the current line | — |
+| `Git Hover: Open Issue Linking Settings` | Jump to the Issue Linking settings page | — |
 
 ## Settings (`settings.json`)
 
@@ -49,8 +51,8 @@
   "gitHover.ignoreWhitespace": true,    // git blame -w
   "gitHover.prefix": "⎇ ",              // distinctive prefix before each annotation (any character, or empty)
   "gitHover.accentColor": "#527b6f",           // font color; empty = editor default foreground
-  "gitHover.inlineBackgroundColor": "#c9d2c6", // background of the blame text only; empty = no background
-  "gitHover.inlineGap": "2ch",                 // left gap between code and blame text (CSS length: 2ch / 1.5em / 16px)
+  "gitHover.inlineBackgroundColor": "",        // background of the blame text only; empty = no background (default)
+  "gitHover.inlineGap": "20ch",                // left gap between code and blame text (CSS length: 2ch / 1.5em / 16px)
   "gitHover.showOnlyActiveLine": true,         // only annotate the cursor line; false = annotate every line
 
   // ---- Issue Linking (inspired by Git Graph) ----

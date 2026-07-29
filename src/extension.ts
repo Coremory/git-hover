@@ -1,5 +1,6 @@
 import * as vscode from 'vscode';
 import { execFile } from 'child_process';
+import * as crypto from 'crypto';
 import * as path from 'path';
 import { promisify } from 'util';
 
@@ -335,7 +336,29 @@ function formatDate(sec: number, fmt: string): string {
 }
 
 function escapeMd(s: string): string {
-  return s.replace(/[\\`*_[\]()#]/g, '\\$&');
+  // 先转义 HTML（hover 开启 supportHtml 后 <、> 会被当作标签），再转义 markdown 特殊符号
+  return s
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/[\\`*_[\]()#]/g, '\\$&');
+}
+
+/** 根据邮箱推断头像地址：GitHub noreply 邮箱直接用 GitHub 头像，否则回退 Gravatar */
+function avatarUrl(email: string): string | undefined {
+  const mail = (email || '').trim().toLowerCase();
+  if (!mail.includes('@')) {
+    return undefined;
+  }
+  // 形如 12345+user@users.noreply.github.com 或 user@users.noreply.github.com
+  const gh = mail.match(/^(?:(\d+)\+)?([\w.-]+)@users\.noreply\.github\.com$/);
+  if (gh) {
+    return gh[1]
+      ? `https://avatars.githubusercontent.com/u/${gh[1]}?s=40`
+      : `https://avatars.githubusercontent.com/${gh[2]}?s=40`;
+  }
+  const hash = crypto.createHash('md5').update(mail).digest('hex');
+  return `https://www.gravatar.com/avatar/${hash}?s=40&d=identicon`;
 }
 
 function renderDecorations(editor: vscode.TextEditor, map: Map<number, LineBlame>) {
@@ -467,6 +490,7 @@ export function activate(context: vscode.ExtensionContext) {
         }
         const md = new vscode.MarkdownString();
         md.isTrusted = true;
+        md.supportHtml = true;
 
         if (info.uncommitted) {
           md.appendMarkdown(
@@ -489,39 +513,56 @@ export function activate(context: vscode.ExtensionContext) {
 
         const summary = (info.summary || '').replace(/\s+/g, ' ');
         md.appendMarkdown(`### ${linkifyIssues(summary, issueRules)}\n\n`);
-        md.appendMarkdown(
-          `**Author:** ${escapeMd(info.author)} <${escapeMd(info.authorMail)}>\n\n`
-        );
-        md.appendMarkdown(
-          `**Committer:** ${escapeMd(info.committer || info.author)}\n\n`
-        );
-        md.appendMarkdown(
-          `**Date:** ${formatDate(info.authorTime, 'yyyy-MM-dd HH:mm')} (${
-            info.authorTz
-          })\n\n`
-        );
-        md.appendMarkdown(`**Commit:** \`${info.hash}\`\n\n`);
 
-        // 关联 Issue：扫描完整提交信息（标题+正文），列出全部可点击的 issue 链接
-        if (issueRules.length > 0 && repoRoot) {
+        // 元信息行（参考 VS Code 内置 blame hover）：头像 + 提交人(邮箱) + 提交时间，
+        // 合并为一行，不带标题；用 <sub> 渲染成小号字体
+        const avatar = avatarUrl(info.authorMail);
+        const avatarMd = avatar ? `![](${avatar}|width=20,height=20) ` : '';
+        md.appendMarkdown(
+          `<sub>${avatarMd}**${escapeMd(info.author)}** (${escapeMd(
+            info.authorMail
+          )}) · ${formatDate(info.authorTime, 'yyyy-MM-dd HH:mm')} (${
+            info.authorTz
+          })</sub>\n\n`
+        );
+
+        // 完整提交信息（标题+正文）：正文用于附加说明展示，全文用于 issue 扫描
+        let fullMessage = '';
+        if (repoRoot) {
           try {
-            const body = await runGit(
+            fullMessage = await runGit(
               ['show', '-s', '--format=%B', info.hash],
               repoRoot
             );
-            const seen = new Set<string>();
-            const links: string[] = [];
-            for (const m of findIssueMatches(body, issueRules)) {
-              if (!seen.has(m.url)) {
-                seen.add(m.url);
-                links.push(`[${escapeMd(m.text)}](${m.url})`);
-              }
-            }
-            if (links.length > 0) {
-              md.appendMarkdown(`**Related issues:** ${links.join(' · ')}\n\n`);
-            }
           } catch {
             // 忽略提交信息获取失败
+          }
+        }
+
+        // commit 附加评论信息（提交正文，首行标题之后的内容），小号字体显示
+        const body = fullMessage.split('\n').slice(1).join('\n').trim();
+        if (body) {
+          const bodyMd = body
+            .split('\n')
+            .map((l) => linkifyIssues(l, issueRules))
+            .join('<br>');
+          md.appendMarkdown(`<sub>${bodyMd}</sub>\n\n`);
+        }
+
+        md.appendMarkdown(`**Commit:** \`${info.hash}\`\n\n`);
+
+        // 关联 Issue：扫描完整提交信息（标题+正文），列出全部可点击的 issue 链接
+        if (issueRules.length > 0 && fullMessage) {
+          const seen = new Set<string>();
+          const links: string[] = [];
+          for (const m of findIssueMatches(fullMessage, issueRules)) {
+            if (!seen.has(m.url)) {
+              seen.add(m.url);
+              links.push(`[${escapeMd(m.text)}](${m.url})`);
+            }
+          }
+          if (links.length > 0) {
+            md.appendMarkdown(`**Related issues:** ${links.join(' · ')}\n\n`);
           }
         }
 
